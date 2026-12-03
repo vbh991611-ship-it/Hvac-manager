@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102a43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>HVAC Manager</title>
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">FACILITY MAINTENANCE</div><h1>HVAC Manager</h1></div>
+    <button id="langBtn" class="ghost" aria-label="Change language">VI / EN</button>
+  </header>
+  <main>
+    <section id="dashboard" class="page active">
+      <div class="welcome"><div><div class="muted" data-i18n="overview">Tổng quan nhà máy</div><h2 data-i18n="hello">Xin chào, kỹ thuật viên</h2></div><div class="avatar">HV</div></div>
+      <div class="stats">
+        <article class="stat"><span data-i18n="total">Tổng thiết bị</span><strong id="totalCount">0</strong></article>
+        <article class="stat"><span data-i18n="running">Hoạt động</span><strong id="runningCount">0</strong></article>
+        <article class="stat warn"><span data-i18n="maintenance">Cần bảo trì</span><strong id="maintenanceCount">0</strong></article>
+        <article class="stat danger"><span data-i18n="broken">Đang hỏng</span><strong id="brokenCount">0</strong></article>
+      </div>
+      <div class="section-head"><h3 data-i18n="recent">Thiết bị gần đây</h3><button class="text-btn" data-go="equipment" data-i18n="seeAll">Xem tất cả</button></div>
+      <div id="recentList" class="list"></div>
+      <div class="tip"><span>ⓘ</span><div><b data-i18n="tipTitle">Mẹo sử dụng</b><p data-i18n="tipText">Mở hồ sơ thiết bị để xem lịch sử và ghi nhận bảo trì.</p></div></div>
+    </section>
+
+    <section id="equipment" class="page">
+      <div class="page-title"><div><div class="muted" data-i18n="assetManagement">ASSET MANAGEMENT</div><h2 data-i18n="equipment">Thiết bị</h2></div><button id="addBtn" class="primary">＋ <span data-i18n="add">Thêm</span></button></div>
+      <input id="searchInput" class="search" placeholder="Tìm mã, tên hoặc khu vực..." data-placeholder="search">
+      <div class="filters">
+        <button class="filter active" data-filter="all" data-i18n="all">Tất cả</button>
+        <button class="filter" data-filter="running" data-i18n="running">Hoạt động</button>
+        <button class="filter" data-filter="maintenance" data-i18n="maintenance">Bảo trì</button>
+        <button class="filter" data-filter="broken" data-i18n="broken">Hỏng</button>
+      </div>
+      <div id="equipmentList" class="list"></div>
+    </section>
+
+    <section id="detail" class="page">
+      <button class="back" data-go="equipment">‹ <span data-i18n="back">Quay lại</span></button>
+      <div id="detailContent"></div>
+    </section>
+
+    <section id="reports" class="page">
+      <div class="muted">REPORTS</div><h2 data-i18n="reports">Báo cáo</h2>
+      <div class="report-card"><h3 data-i18n="maintenanceLog">Nhật ký bảo trì</h3><p data-i18n="reportDesc">Xuất dữ liệu thiết bị và lịch sử bảo trì dạng CSV để mở bằng Excel.</p><button id="exportBtn" class="primary" data-i18n="export">Xuất CSV</button></div>
+      <div class="report-card"><h3 data-i18n="dataNote">Dữ liệu bản thử nghiệm</h3><p data-i18n="localNote">Hiện dữ liệu được lưu trên thiết bị đang sử dụng. Chưa đồng bộ giữa nhiều người dùng.</p></div>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="muted">SETTINGS</div><h2 data-i18n="settings">Cài đặt</h2>
+      <div class="report-card"><h3 data-i18n="account">Tài khoản</h3><p>Demo Admin · Administrator</p><span class="pill blue">ADMIN</span></div>
+      <div class="report-card"><h3 data-i18n="install">Cài lên màn hình iPhone</h3><p data-i18n="installSteps">Mở bằng Safari → nút Chia sẻ → Thêm vào MH chính (Add to Home Screen).</p></div>
+      <div class="report-card"><h3 data-i18n="qr">Mã QR thiết bị</h3><p data-i18n="qrNote">Bản thử nghiệm hỗ trợ mở hồ sơ bằng mã thiết bị. Quét QR bằng camera sẽ được tích hợp ở bước tiếp theo.</p></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-go="dashboard"><span>⌂</span><small data-i18n="home">Trang chủ</small></button>
+    <button class="tab" data-go="equipment"><span>▦</span><small data-i18n="equipment">Thiết bị</small></button>
+    <button class="tab" data-go="reports"><span>▤</span><small data-i18n="reports">Báo cáo</small></button>
+    <button class="tab" data-go="profile"><span>⚙</span><small data-i18n="settings">Cài đặt</small></button>
+  </nav>
+
+  <dialog id="assetDialog">
+    <form id="assetForm" method="dialog">
+      <div class="dialog-head"><h3 data-i18n="newAsset">Thêm thiết bị</h3><button type="button" class="close" id="closeDialog">×</button></div>
+      <label><span data-i18n="assetCode">Mã thiết bị *</span><input name="code" required placeholder="AHU-002"></label>
+      <label><span data-i18n="assetName">Tên thiết bị *</span><input name="name" required placeholder="AHU khu vực sản xuất"></label>
+      <label><span data-i18n="type">Loại thiết bị</span><select name="type"><option>AHU</option><option>FCU</option><option>Chiller</option><option>PAC</option><option>FFU</option><option>AC</option><option>Other</option></select></label>
+      <label><span data-i18n="zone">Khu vực / Zone</span><input name="zone" placeholder="Zone 4"></label>
+      <label><span data-i18n="brandModel">Hãng / Model</span><input name="model" placeholder="Trane / model"></label>
+      <label><span data-i18n="capacity">Công suất</span><input name="capacity" placeholder="36,000 BTU"></label>
+      <button class="primary full" type="submit" data-i18n="saveAsset">Lưu thiết bị</button>
+    </form>
+  </dialog>
+  <dialog id="workDialog">
+    <form id="workForm" method="dialog">
+      <div class="dialog-head"><h3 data-i18n="addWork">Ghi nhận công việc</h3><button type="button" class="close" id="closeWork">×</button></div>
+      <label><span data-i18n="workType">Loại công việc</span><select name="kind"><option value="PM">PM - Bảo trì định kỳ</option><option value="Repair">Repair - Sửa chữa</option><option value="Inspection">Inspection - Kiểm tra</option></select></label>
+      <label><span data-i18n="date">Ngày thực hiện</span><input name="date" type="date" required></label>
+      <label><span data-i18n="technician">Người thực hiện</span><input name="technician" value="Demo Technician" required></label>
+      <label><span data-i18n="description">Nội dung / Kết quả</span><textarea name="description" rows="4" placeholder="Kiểm tra lọc, đo dòng điện..."></textarea></label>
+      <label><span data-i18n="status">Trạng thái thiết bị</span><select name="status"><option value="running">Hoạt động</option><option value="maintenance">Cần bảo trì</option><option value="broken">Đang hỏng</option></select></label>
+      <button class="primary full" type="submit" data-i18n="saveLog">Lưu nhật ký</button>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
